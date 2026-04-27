@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ma Muscu - Edition Chrono Pro</title>
+
+    <link rel="apple-touch-icon" href="https://i.postimg.cc/W1qNwLd1/IMG-3034.jpg">
+    <meta name="apple-mobile-web-app-title" content="MaMuscu">
+
+    <style>
+        :root {
+            --bg-color: #f5f5f7;
+            --card-bg: #ffffff;
+            --text-main: #000000;
+            --text-muted: #888888;
+            --border-color: #e1e1e1;
+            --accent: #000000;
+            --green: #28cd41;
+            --red: #ff3b30;
+            --blue: #007aff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding-bottom: 120px;
+        }
+
+        nav {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            z-index: 2000;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.65em;
+            padding: 12px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        nav a.active { color: #fff; background: var(--accent); }
+
+        .container { padding: 20px; max-width: 500px; margin: auto; }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        h1 { text-align: center; font-weight: 900; text-transform: uppercase; letter-spacing: -1px; font-size: 1.8em; margin-bottom: 20px; }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .label-card { font-weight: 900; text-transform: uppercase; color: var(--text-muted); font-size: 0.75em; margin-bottom: 10px; display: block; text-align: center;}
+
+        /* Timers */
+        .timer-inputs { display: flex; justify-content: center; align-items: center; font-size: 2.5em; font-weight: 900; gap: 5px; }
+        .timer-inputs input { width: 60px; font-size: 1em; font-weight: 900; text-align: center; border: none; border-bottom: 2px solid var(--accent); background: transparent; outline: none; }
+        #timer-display, #chrono-display { font-size: 3em; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums; }
+        #timer-display { display: none; color: var(--blue); }
+
+        .btn-group { display: flex; gap: 8px; justify-content: center; margin-top: 15px; }
+        .btn { flex: 1; background: #fff; border: 2px solid var(--accent); color: var(--accent); padding: 12px 5px; border-radius: 12px; font-weight: bold; text-transform: uppercase; cursor: pointer; font-size: 0.75em; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-stop { border-color: var(--red); color: var(--red); }
+
+        /* Session Select & Presence */
+        .select-session { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); background: #f9f9f9; font-weight: bold; margin-bottom: 15px; font-size: 1em; }
+        .btn-toggle { flex: 1; padding: 15px; border-radius: 10px; border: 2px solid var(--border-color); background: #fff; font-weight: bold; cursor: pointer; }
+        .btn-toggle.oui-active { background: var(--green); color: white; border-color: var(--green); }
+        .btn-toggle.non-active { background: var(--red); color: white; border-color: var(--red); }
+
+        /* Accordion */
+        .collapsible { background: var(--card-bg); color: var(--accent); padding: 20px; width: 100%; border: 1px solid var(--border-color); text-align: left; font-size: 1.1em; font-weight: 900; border-radius: 15px; margin-bottom: 10px; cursor: pointer; display: flex; justify-content: space-between; }
+        .content { display: none; padding: 15px 5px; margin-bottom: 15px; }
+        .date-box { background: var(--card-bg); border: 2px solid var(--accent); padding: 15px; width: 100%; text-align: center; margin-bottom: 20px; border-radius: 12px; font-weight: bold; box-sizing: border-box; }
+
+        /* Nouveaux Inputs Perfs */
+        .perf-set-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9f9f9;
+            border: 1px solid var(--border-color);
+            padding: 10px 5px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 0.85em;
+            color: var(--accent);
+            font-weight: bold;
+            gap: 5px;
+        }
+        .perf-input-number {
+            width: 45px;
+            padding: 8px 4px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            background: #fff;
+            color: var(--accent);
+            outline: none;
+            -moz-appearance: textfield;
+        }
+        .perf-input-number::-webkit-outer-spin-button,
+        .perf-input-number::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Stats */
+        .stat-rect { border: 1px solid var(--border-color); background: var(--card-bg); padding: 20px; border-radius: 15px; margin-bottom: 15px; position: relative; cursor: pointer; }
+        .delete-bubble { position: absolute; top: -10px; right: -10px; background: var(--red); color: white; padding: 8px 15px; border-radius: 20px; font-size: 0.8em; font-weight: bold; display: none; }
+        .stat-time { font-size: 0.8em; color: var(--blue); font-weight: bold; margin-left: 5px;}
+    </style>
+</head>
+<body>
+
+    <audio id="alarm-sound" preload="auto" playsinline>
+        <source src="https://raw.githubusercontent.com/extratone/macOSsystemsounds/main/m4r/Radar.m4r" type="audio/mp4">
+        <source src="https://raw.githubusercontent.com/extratone/macOSsystemsounds/main/mp3/Radar.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+        <div id="page-accueil" class="page active">
+            <h1>ACCUEIL</h1>
+            
+            <div class="card">
+                <span class="label-card">Durée de Séance</span>
+                <div id="chrono-display">00:00:00</div>
+                <div class="btn-group">
+                    <button id="btn-chrono-start" class="btn btn-primary" onclick="startChrono()">Lancer</button>
+                    <button id="btn-chrono-stop" class="btn btn-stop" onclick="stopChrono()">Stop</button>
+                    <button id="btn-chrono-reset" class="btn" onclick="resetChrono()">Reset</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <select id="session-select" class="select-session" onchange="onSessionChange()">
+                    <option value="SÉANCE PUSH">SÉANCE PUSH</option>
+                    <option value="SÉANCE PULL">SÉANCE PULL</option>
+                    <option value="SÉANCE UPPER">SÉANCE UPPER</option>
+                    <option value="SÉANCE LEGS">SÉANCE LEGS</option>
+                </select>
+                <div class="label-card">AVEC QUELQU'UN ?</div>
+                <div class="btn-group">
+                    <button id="btn-oui" class="btn-toggle" onclick="setPresence(true)">OUI</button>
+                    <button id="btn-non" class="btn-toggle" onclick="setPresence(false)">NON</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <span class="label-card">Récupération (Radial)</span>
+                <div id="timer-setup" class="timer-inputs">
+                    <input type="number" id="input-min" value="01"> : 
+                    <input type="number" id="input-sec" value="30">
+                </div>
+                <div id="timer-display">01:30</div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="startTimer()">Lancer</button>
+                    <button class="btn" onclick="pauseTimer()">Pause / Fin</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-entrainement" class="page">
+            <h1>TRAINING</h1>
+            <div id="training-list"></div>
+        </div>
+
+        <div id="page-perf" class="page">
+            <h1>PERFORMANCES</h1>
+            <input type="text" id="week-date" class="date-box" placeholder="Ex: Semaine du 20 au 26 Avril">
+            <div id="perf-accordion"></div>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 20px; font-size: 1em;" onclick="validateSession()">Archiver la semaine</button>
+        </div>
+
+        <div id="page-stats" class="page">
+            <h1>STATISTIQUES</h1>
+            <div id="stats-history"></div>
+        </div>
+    </div>
+
+    <nav>
+        <a href="#" onclick="showPage('accueil')" id="link-accueil" class="active">ACCUEIL</a>
+        <a href="#" onclick="showPage('entrainement')" id="link-entrainement">TRAINING</a>
+        <a href="#" onclick="showPage('perf')" id="link-perf">PERFS</a>
+        <a href="#" onclick="showPage('stats')" id="link-stats">STATS</a>
+    </nav>
+
+    <script>
+        const workoutData = {
+            "SÉANCE PUSH": ["Machine Dips", "Chest Press Couché", "Pec Fly", "Rear Delt", "Développé Militaire", "Élévations Latérales", "Extension Triceps", "Overhead à la Poulie"],
+            
